@@ -1,0 +1,240 @@
+{
+  "logoSha256": "8051b3d467ab852418f25c8057349313d4453b00b488b910ccdb5e233e44d7ab",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 10,
+        "ratio": "16:9",
+        "referenceImageUrl": "https://example.com/paper-boat.png",
+        "confirmed": true
+      },
+      "route": "/grok/videos",
+      "request": {
+        "model": "grok-imagine-video-1.5-fast:reverse",
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "resolution": "720p",
+        "duration": 10,
+        "aspect_ratio": "16:9",
+        "image_url": "https://example.com/paper-boat.png",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "grok-fixture-original"
+        }
+      },
+      "expected": {
+        "taskId": "grok-fixture-original",
+        "traceId": ""
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-original"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "grok-fixture-original",
+          "trace_id": "fixture-lookup-trace",
+          "finished_at": null,
+          "response": {
+            "success": true,
+            "task_id": "grok-fixture-original",
+            "data": [
+              {
+                "video_url": "https://example.com/grok-clip.mp4"
+              }
+            ]
+          },
+          "status": "processing"
+        }
+      },
+      "expected": {
+        "taskId": "grok-fixture-original",
+        "status": "pending",
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-original"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "grok-fixture-original",
+          "trace_id": "fixture-lookup-trace",
+          "finished_at": 12345,
+          "response": "{\"success\": true, \"task_id\": \"grok-fixture-original\", \"data\": [{\"video_url\": \"https://example.com/grok-clip.mp4\"}]}"
+        }
+      },
+      "expected": {
+        "taskId": "grok-fixture-original",
+        "status": "succeeded",
+        "videoUrl": "https://example.com/grok-clip.mp4",
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "failed_task",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-failed"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-failed"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "grok-fixture-failed",
+          "trace_id": "fixture-lookup-trace",
+          "finished_at": 12345,
+          "response": {
+            "error": {
+              "message": "fixture job failed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "taskId": "grok-fixture-failed",
+        "status": "failed",
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "mismatched_task",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-exact"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-exact"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "wrong-fixture-task",
+          "trace_id": "fixture-lookup-trace",
+          "finished_at": 12345,
+          "response": {
+            "success": true,
+            "task_id": "grok-fixture-original",
+            "data": [
+              {
+                "video_url": "https://example.com/grok-clip.mp4"
+              }
+            ]
+          }
+        }
+      },
+      "expected": null,
+      "error": "requested original task ID"
+    },
+    {
+      "name": "rate_limited_once",
+      "action": "submit_video",
+      "input": {
+        "prompt": "Rate limit fixture.",
+        "duration": 10,
+        "ratio": "16:9",
+        "confirmed": true
+      },
+      "route": "/grok/videos",
+      "request": {
+        "model": "grok-imagine-video-1.5-fast:reverse",
+        "prompt": "Rate limit fixture.",
+        "resolution": "720p",
+        "duration": 10,
+        "aspect_ratio": "16:9",
+        "async": true
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture rate limit"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "invalid_duration",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 5,
+        "ratio": "16:9",
+        "referenceImageUrl": "https://example.com/paper-boat.png",
+        "confirmed": true
+      },
+      "route": "/grok/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "whole duration from 6 to 30"
+    },
+    {
+      "name": "invalid_reference",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 10,
+        "ratio": "16:9",
+        "referenceImageUrl": "not-an-image-url",
+        "confirmed": true
+      },
+      "route": "/grok/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "Enter one public HTTPS reference image URL"
+    },
+    {
+      "name": "requires_confirmation",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 10,
+        "ratio": "16:9",
+        "referenceImageUrl": "https://example.com/paper-boat.png",
+        "confirmed": false
+      },
+      "route": "/grok/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "Confirm the billable generation"
+    }
+  ]
+}
