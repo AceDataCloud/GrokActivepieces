@@ -235,6 +235,74 @@
       "response": null,
       "expected": null,
       "error": "Confirm the billable generation"
+    },
+    {
+      "name": "preview_missing_finished_at",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-preview-missing-finished-at"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-preview-missing-finished-at"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "grok-fixture-preview-missing-finished-at",
+          "trace_id": "fixture-lookup-trace",
+          "response": {
+            "success": true,
+            "task_id": "grok-fixture-preview-missing-finished-at",
+            "data": [
+              {
+                "video_url": "https://example.com/grok-clip.mp4"
+              }
+            ]
+          },
+          "status": "succeeded"
+        }
+      },
+      "expected": {
+        "taskId": "grok-fixture-preview-missing-finished-at",
+        "status": "pending",
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "invalid_completion_time",
+      "action": "get_grok_task",
+      "input": {
+        "taskId": "grok-fixture-invalid-completion-time"
+      },
+      "route": "/grok/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "grok-fixture-invalid-completion-time"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "grok-fixture-invalid-completion-time",
+          "trace_id": "fixture-lookup-trace",
+          "finished_at": "not-a-timestamp",
+          "response": {
+            "success": true,
+            "task_id": "grok-fixture-invalid-completion-time",
+            "data": [
+              {
+                "video_url": "https://example.com/grok-clip.mp4"
+              }
+            ]
+          },
+          "status": "succeeded"
+        }
+      },
+      "expected": null,
+      "error": "invalid completion time"
     }
   ]
 }

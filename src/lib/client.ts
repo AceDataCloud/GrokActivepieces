@@ -16,7 +16,6 @@ const pending = new Set([
   'waiting'
 ]);
 const failed = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled', 'rejected']);
-const completed = new Set(['succeeded', 'success', 'complete', 'completed', 'finished']);
 
 function object(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -154,13 +153,15 @@ export async function retrieveTask(taskIdValue: unknown, apiKey: string) {
   ) {
     return { ...output, status: 'failed' };
   }
-  if (task.finished_at === null || pending.has(innerState)) return { ...output, status: 'pending' };
-  const finished =
-    typeof task.finished_at === 'number' &&
-    Number.isFinite(task.finished_at) &&
-    task.finished_at > 0;
-  if (!finished && !completed.has(outerState) && !completed.has(innerState))
+  if (task.finished_at == null || pending.has(innerState))
     return { ...output, status: 'pending' };
+  if (
+    typeof task.finished_at !== 'number' ||
+    !Number.isFinite(task.finished_at) ||
+    task.finished_at <= 0
+  ) {
+    throw new Error('Grok returned an invalid completion time. Check the original task.');
+  }
   const data = response?.data;
   const candidates = [response?.video_url, object(data)?.video_url];
   if (Array.isArray(data)) {
