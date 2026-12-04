@@ -37,7 +37,7 @@
             "pieceName": "@acedatacloud/piece-grok",
             "actionName": "submit_video",
             "sampleData": {},
-            "pieceVersion": "0.1.0",
+            "pieceVersion": "0.1.1",
             "propertySettings": {
               "prompt": {
                 "type": "MANUAL"
@@ -76,7 +76,7 @@
                 "taskId": "{{step_1['output']['taskId']}}"
               },
               "pieceName": "@acedatacloud/piece-grok",
-              "pieceVersion": "0.1.0",
+              "pieceVersion": "0.1.1",
               "actionName": "get_grok_task",
               "sampleData": {},
               "propertySettings": {
